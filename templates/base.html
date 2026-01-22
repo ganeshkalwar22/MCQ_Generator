@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCQ Generator</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 30px;
+            justify-content: center;
+
+        }
+
+        
+        .page {
+            display: flex;
+            gap: 30px;
+            max-width: 1200px;
+            margin: auto;
+            justify-content: center;
+            
+        }
+
+        .form-container {
+            width: 400px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+            padding: 35px;
+        }
+
+        .output-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+            padding: 35px;
+        }
+
+        .form-container {
+            flex: 0 0 620px;
+            justify-content: center;
+          
+        }
+
+        .output-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header p {
+            color: #666;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .file-input-wrapper input {
+            display: none;
+        }
+
+        .file-input-label {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 14px;
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            cursor: pointer;
+            color: #667eea;
+            background: #f8f9fa;
+            font-weight: 500;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+      
+        .output-header {
+            margin-bottom: 15px;
+        }
+
+        .output-box {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+
+        .mcq {
+            margin-bottom: 18px;
+            padding: 16px;
+            border-radius: 12px;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+        }
+
+        .question {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .option {
+            margin-left: 18px;
+            margin-bottom: 6px;
+        }
+
+        
+        @media (max-width: 900px) {
+            .page {
+                flex-direction: column;
+            }
+
+            .output-container {
+                max-height: 500px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="page">
+
+        
+        <div class="form-container">
+
+            <div class="header">
+                <h1>MCQ Generator</h1>
+                <p>Upload your PDF and generate MCQs</p>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data">
+
+                <div class="form-group">
+                    <label>Upload PDF</label>
+                    <div class="file-input-wrapper">
+                        <input type="file" id="pdf" name="pdf_file" required>
+                        <label for="pdf" class="file-input-label">Choose PDF File</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Number of MCQs</label>
+                    <input type="number" name="num_mcqs" min="1" max="50" value="10" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Subject</label>
+                    <input type="text" name="subject" placeholder="Machine Learning" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Tone</label>
+                    <select name="tone" required>
+                        <option value="">Select tone</option>
+                        <option value="Normal">Normal</option>
+                        <option value="Difficult">Difficult</option>
+                        <option value="Academic">Academic</option>
+                        <option value="Simple">Simple</option>
+                        <option value="Challenging">Challenging</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="generate-btn">Generate MCQs</button>
+            </form>
+        </div>
+
+        {% if mcqs %}
+        
+        <div class="output-container">
+
+            <div class="output-header">
+                <h2>Generated MCQs</h2>
+            </div>
+
+            <div class="output-box">
+                {% for _, item in mcqs.items() %}
+                <div class="mcq">
+                    <div class="question">
+                        Q{{ loop.index }}. {{ item.mcq }}
+                    </div>
+
+                    {% for opt_key, opt_value in item.options.items() %}
+                    <div class="option">
+                        ({{ opt_key }}) {{ opt_value }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+
+        </div>
+        {% endif %}
+
+        <script>
+            if (performance.navigation.type === 1) {
+                window.location = "/";
+            }
+        </script>
+
+</body>
+
+</html>
